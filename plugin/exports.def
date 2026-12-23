@@ -1,0 +1,3 @@
+LIBRARY "_skillchainsredux.dll"
+EXPORTS
+    luaopen__skillchainsredux
