@@ -30,6 +30,7 @@ EL.Detonation, EL.Liquefaction, EL.Impaction = EL.Wind, EL.Fire, EL.Lightning
 V.colours = EL
 
 local WHITE, GREY, DIM = 'FFFFFFFF', 'A8B0BCFF', '7C8490FF'
+local RED, RED_DIM = 'FF5A5AFF', 'C08080FF'
 local TIMER = {
     wait  = {label = 'Wait',  text = 'FF5050FF', gauge = 'E05040FF'},
     go    = {label = 'Go!',   text = '50FF50FF', gauge = '7CD97CFF'},
@@ -165,7 +166,9 @@ end
      step = n or nil, name = 'Savage Blade' or nil,
      props = {'Fusion', ...} or nil, bound = n or nil, elements = {'Fire', 'Light'} or nil,
      rows = {{name = ..., lv = n, prop = ...}, ...},
-     colour = bool, note = {'line', ...} (the move placeholder)}
+     colour = bool, note = {'line', ...} (the move placeholder),
+     absorb = {boss, element, element_name, move, weak, avoid = {'Liquefaction', ...}} or nil
+              (rows then carry heals = true for a skillchain that would heal him)}
 ]]
 function V.draw(m)
     local cmds, n = {}, 0
@@ -176,6 +179,31 @@ function V.draw(m)
 
     local lines, y = {}, TOP
     local need = 0
+
+    if m.absorb then
+        local a = m.absorb
+        local parts, x = {}, 0
+        local function part(s, c) parts[#parts + 1] = {x = x, s = s, c = c}; x = x + tw(s) end
+        part(ascii(a.boss) .. ' absorbs ', RED)
+        part(a.element_name, col and EL[a.element] or RED)
+        part('  (' .. ascii(a.move) .. ', weak to ' .. a.weak .. ')', DIM)
+        lines[#lines + 1] = {y = y, parts = parts}
+        need = max(need, x)
+        y = y + LINE
+        parts, x = {}, 0
+        part("Don't make: ", RED)
+        for i, p in ipairs(a.avoid) do
+            if i > 1 then part(', ', GREY) end
+            part(p, col and EL[p] or WHITE)
+        end
+        lines[#lines + 1] = {y = y, parts = parts}
+        need = max(need, x)
+        y = y + LINE
+        if m.timer or m.step or (m.rows and #m.rows > 0) then
+            lines[#lines + 1] = {y = y + 3, rule = true}
+            y = y + 9
+        end
+    end
 
     if m.timer then
         local t = TIMER[m.timer.kind] or TIMER.go
@@ -224,21 +252,23 @@ function V.draw(m)
     end
 
     local rows = m.rows or {}
-    local c_lv, c_prop = 0, 0
+    local c_lv, c_prop, c_heal = 0, 0, 0
     if #rows > 0 then
-        if #lines > 0 then
+        if #lines > 0 and not lines[#lines].rule then
             lines[#lines + 1] = {y = y + 3, rule = true}
             y = y + 9
         end
-        local nw, lw, pw = 0, 0, 0
+        local nw, lw, pw, any_heal = 0, 0, 0, false
         for _, r in ipairs(rows) do
             r.name = ascii(r.name)
             r.lvs = 'Lv.' .. r.lv
             nw = max(nw, tw(r.name)); lw = max(lw, tw(r.lvs)); pw = max(pw, tw(r.prop))
+            any_heal = any_heal or r.heals
         end
         c_lv = nw + 14
         c_prop = c_lv + lw + 10
-        need = max(need, c_prop + pw)
+        c_heal = c_prop + pw + 10
+        need = max(need, any_heal and c_heal + tw('HEALS') or c_prop + pw)
         for _, r in ipairs(rows) do
             lines[#lines + 1] = {y = y, row = r}
             y = y + LINE
@@ -269,9 +299,16 @@ function V.draw(m)
             add('R', px(PAD_X - 4), px(l.y), px(right + 4), px(l.y + 1), 'FFFFFF30')
         elseif l.row then
             local r = l.row
-            text(PAD_X, l.y, WHITE, r.name)
-            text(PAD_X + c_lv, l.y, r.lv >= 3 and 'FFD98AFF' or GREY, r.lvs)
-            text(PAD_X + c_prop, l.y, pc(r.prop), r.prop)
+            if r.heals then
+                text(PAD_X, l.y, RED_DIM, r.name)
+                text(PAD_X + c_lv, l.y, RED_DIM, r.lvs)
+                text(PAD_X + c_prop, l.y, RED_DIM, r.prop)
+                text(PAD_X + c_heal, l.y, RED, 'HEALS')
+            else
+                text(PAD_X, l.y, WHITE, r.name)
+                text(PAD_X + c_lv, l.y, r.lv >= 3 and 'FFD98AFF' or GREY, r.lvs)
+                text(PAD_X + c_prop, l.y, pc(r.prop), r.prop)
+            end
         end
     end
 

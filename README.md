@@ -4,7 +4,7 @@
 *Skillchains redone: drawn with [nui](https://github.com/jintawk/nui) as one of the game's own
 windows, with updates for newer skills. Started from Ivaar's Skillchains.*
 
-**Author:** Valdimar @ Phoenix  **Version:** 3.4  **Commands:** `//sc`, `//skillchainsredux`
+**Author:** Valdimar @ Phoenix  **Version:** 3.5  **Commands:** `//sc`, `//skillchainsredux`
 
 It was called Skillchains up to 3.2 (see Install for moving over).
 
@@ -48,6 +48,44 @@ what you have equipped.
 **Text box:** used when the DLL is missing, when nui can't hook the game (a client update it
 doesn't know yet; it says why in chat), while nui waits for the game at login, or after
 `//sc ui text`. It's the original display, unchanged, with its settings in `data/settings.xml`.
+
+## Degei and Aita (Sortie D and H)
+
+These two bosses take the element of the TP move they used last and **absorb** it, so any skillchain
+carrying that element heals them (and makes them stronger). SkillchainsRedux watches their moves and
+puts a red warning at the top of the window while one of them is your target, even before anyone opens
+a chain:
+
+```
+ .--------------------------------------- SkillchainsRedux ---.
+ | Degei absorbs Fire  (Flaming Kick, weak to Water)          |
+ | Don't make: Liquefaction, Fusion, Light                    |
+ |------------------------------------------------------------|
+ | Go!                                                   6.8  |
+ | ...                                                        |
+ | Burning Blade   Lv.1  Liquefaction  HEALS                  |
+ '------------------------------------------------------------'
+```
+
+Any weapon skill on the list that would make one of those skillchains is dimmed and marked **HEALS**.
+
+| His last move | Absorbs | Don't make | Weak to |
+| --- | --- | --- | --- |
+| Flaming Kick | Fire | Liquefaction, Fusion, Light | Water |
+| Fulminous Smash | Thunder | Impaction, Fragmentation, Light | Earth |
+| Eroding Flesh | Earth | Scission, Gravitation, Darkness | Wind |
+| Icy Grasp | Ice | Induration, Distortion, Darkness | Fire |
+| Flashflood | Water | Reverberation, Distortion, Darkness | Thunder |
+
+Radiance and Umbra count as Light and Darkness. After Vivisection the warning goes away until his
+next move. Only skillchains are checked: a weapon skill or spell that itself deals the absorbed
+element heals him too, and the window doesn't know which those are.
+
+You only see his moves when you're close enough for the game to send them, so after zoning in, or
+coming from far away, the warning starts with his next move. `//sc absorb off` turns it all off;
+`//sc test degei` shows it on a pretend chain, with a different move each loop.
+
+Sources: BG-Wiki's Degei and Aita pages, and FFXIAH's Sortie weapon skill thread (topic 58847).
 
 ## Commands
 
@@ -96,7 +134,9 @@ Showing it:
 
 Testing:
 
-    //sc test              -- test mode on/off (below)
+    //sc test [degei]      -- test mode on/off (below); degei adds the boss warning
+
+    //sc absorb [on|off]   -- the Degei / Aita warning (on by default)
 
 `//sc help` lists them all in game.
 
@@ -173,10 +213,11 @@ one hook and one copy of the game's art.
   the top).
 - `skills.lua`: skill properties.
 - `sc_nui.lua`: draws the window with nui.
+- `sc_absorb.lua`: Degei's and Aita's moves and what each one absorbs.
 - `nexus_client.lua`: lets Nexus manage it (keep it, unchanged, when changing the addon).
 - `update_check.lua`: the update check.
 - `libs/_skillchainsredux.dll`, `plugin/`: the DLL and its source.
-- `data/settings.xml`: settings. New in 3.0: `ui` (nui or text), `hide_in_cutscene`, and `nui`
+- `data/settings.xml`: settings: `ui` (nui or text), `hide_in_cutscene`, `absorb`, and `nui`
   (`x`, `y`, `scale`, `mouse`, `lock`).
 
 ## Credits
