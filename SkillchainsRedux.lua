@@ -28,7 +28,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 _addon.author = 'Valdimar @ Phoenix'
 _addon.commands = {'sc', 'skillchainsredux'}  -- Nexus talks to an addon by its folder name
 _addon.name = 'SkillchainsRedux'
-_addon.version = '3.6'
+_addon.version = '3.7'
 
 require('luau')
 require('pack')
@@ -295,7 +295,8 @@ end
 -- the text box's warning: what the boss absorbs and which skillchains not to make
 function absorb_text(ab)
     if ab.fixed then
-        return '\\cs(255,60,60)%s: don\'t make\\cr %s':format(ab.boss, table.concat(ab.fixed, ', '))
+        return '\\cs(255,60,60)%s absorbs %s\\cr or gets stronger from it\n\\cs(255,60,60)Don\'t make:\\cr %s':format(
+            ab.boss, ab.fixed[1], table.concat(ab.fixed, ', '))
     end
     return '\\cs(255,60,60)%s absorbs %s\\cr (%s, weak to %s)\n\\cs(255,60,60)Don\'t make:\\cr %s':format(
         ab.boss, absorb.element_name(ab.element), ab.move, absorb.element_name(absorb.WEAK[ab.element]),

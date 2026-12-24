@@ -185,7 +185,14 @@ function V.draw(m)
         local parts, x = {}, 0
         local function part(s, c) parts[#parts + 1] = {x = x, s = s, c = c}; x = x + tw(s) end
         if a.fixed then
-            part(ascii(a.boss) .. ": don't make ", RED)
+            part(ascii(a.boss) .. ' absorbs ', RED)
+            part(a.avoid[1], col and EL[a.avoid[1]] or RED)
+            part(' or gets stronger from it', DIM)
+            lines[#lines + 1] = {y = y, parts = parts}
+            need = max(need, x)
+            y = y + LINE
+            parts, x = {}, 0
+            part("Don't make: ", RED)
         else
             part(ascii(a.boss) .. ' absorbs ', RED)
             part(a.element_name, col and EL[a.element] or RED)

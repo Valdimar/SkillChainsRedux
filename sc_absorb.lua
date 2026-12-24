@@ -6,9 +6,10 @@
     pages, and FFXIAH's Sortie weapon skill thread (topic 58847), which lists the skillchains to avoid
     for each move. Vivisection leaves them with no element until their next move.
 
-    Other Sortie bosses never want one kind of skillchain, whatever they do (Valdimar, 2026-12-23):
-    Dhartok, Skomora and Triboulex no Darkness, Gartell and Leshonn no Light. Umbra and Radiance, the
-    level 4 forms, count too. Those are A.FIXED, found by the target's name.
+    Other Sortie bosses never want one kind of skillchain, whatever they do: they absorb its damage or
+    get stronger from it (Valdimar, 2026-12-23). Dhartok, Skomora and Triboulex: Darkness; Gartell and
+    Leshonn: Light. Umbra and Radiance, the level 4 forms, count too. Those are A.FIXED, found by the
+    target's name.
 
     The moves are read from action packets (category 11: a monster's TP move finishing), by name, so
     this needs no ability ids. A skillchain heals when its sc_info element list holds the element.

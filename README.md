@@ -4,7 +4,7 @@
 *Skillchains redone: drawn with [nui](https://github.com/jintawk/nui) as one of the game's own
 windows, with updates for newer skills. Started from Ivaar's Skillchains.*
 
-**Author:** Valdimar @ Phoenix  **Version:** 3.6  **Commands:** `//sc`, `//skillchainsredux`
+**Author:** Valdimar @ Phoenix  **Version:** 3.7  **Commands:** `//sc`, `//skillchainsredux`
 
 It was called Skillchains up to 3.2 (see Install for moving over).
 
@@ -92,8 +92,9 @@ Sources: BG-Wiki's Degei and Aita pages, and FFXIAH's Sortie weapon skill thread
 
 ### Dhartok, Skomora, Triboulex, Gartell and Leshonn
 
-These never want one kind of skillchain, whatever they're doing, so their warning is always the same
-one line while they're your target:
+These never want one kind of skillchain, whatever they're doing: they absorb its damage or get stronger
+from it. Their warning is always the same while they're your target, for example
+"Dhartok absorbs Darkness or gets stronger from it" and "Don't make: Darkness, Umbra":
 
 | Boss | Don't make |
 | --- | --- |
