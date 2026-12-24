@@ -6,6 +6,10 @@
     pages, and FFXIAH's Sortie weapon skill thread (topic 58847), which lists the skillchains to avoid
     for each move. Vivisection leaves them with no element until their next move.
 
+    Other Sortie bosses never want one kind of skillchain, whatever they do (Valdimar, 2026-12-23):
+    Dhartok, Skomora and Triboulex no Darkness, Gartell and Leshonn no Light. Umbra and Radiance, the
+    level 4 forms, count too. Those are A.FIXED, found by the target's name.
+
     The moves are read from action packets (category 11: a monster's TP move finishing), by name, so
     this needs no ability ids. A skillchain heals when its sc_info element list holds the element.
 ]]
@@ -21,6 +25,13 @@ A.MOVES = {
 }
 A.RESET = {['Vivisection'] = true}
 A.BOSSES = {['Degei'] = true, ['Aita'] = true}
+A.FIXED = {
+    ['Dhartok'] = {'Darkness', 'Umbra'},
+    ['Skomora'] = {'Darkness', 'Umbra'},
+    ['Triboulex'] = {'Darkness', 'Umbra'},
+    ['Gartell'] = {'Light', 'Radiance'},
+    ['Leshonn'] = {'Light', 'Radiance'},
+}
 A.WEAK = {Fire = 'Water', Water = 'Lightning', Ice = 'Fire', Earth = 'Wind', Lightning = 'Earth'}  -- the magic that procs him
 A.NAME = {Lightning = 'Thunder'}           -- how the window names an element
 A.ORDER = {'Liquefaction', 'Induration', 'Reverberation', 'Scission', 'Detonation', 'Impaction',
@@ -35,13 +46,17 @@ local function contains(t, v)
     return false
 end
 
--- true when skillchain `prop` carries the element the mode absorbs
+-- true when skillchain `prop` is one the boss mustn't get: it carries the element he absorbs, or it's
+-- on a fixed boss's list
 function A.heals(prop, m)
-    return m ~= nil and prop ~= nil and contains(sc_info[prop], m.element)
+    if m == nil or prop == nil then return false end
+    if m.fixed then return contains(m.fixed, prop) end
+    return contains(sc_info[prop], m.element)
 end
 
--- the skillchains (levels 1-3) that would heal, in a fixed order
+-- the skillchains to avoid, in a fixed order (an absorbing boss: levels 1-3; a fixed one: its list)
 function A.avoid(m)
+    if m.fixed then return m.fixed end
     local t = {}
     for _, p in ipairs(A.ORDER) do
         if A.heals(p, m) then t[#t + 1] = p end
@@ -62,6 +77,16 @@ end
 
 function A.get(id)
     return id and modes[id]
+end
+
+-- the warning for a target mob ({id, name}): a tracked mode, else a fixed boss's list
+function A.for_target(mob)
+    if not mob then return nil end
+    local m = modes[mob.id]
+    if m then return m end
+    local list = mob.name and A.FIXED[mob.name]
+    if list then return {boss = mob.name, fixed = list} end
+    return nil
 end
 
 function A.clear(id)

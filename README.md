@@ -4,7 +4,7 @@
 *Skillchains redone: drawn with [nui](https://github.com/jintawk/nui) as one of the game's own
 windows, with updates for newer skills. Started from Ivaar's Skillchains.*
 
-**Author:** Valdimar @ Phoenix  **Version:** 3.5  **Commands:** `//sc`, `//skillchainsredux`
+**Author:** Valdimar @ Phoenix  **Version:** 3.6  **Commands:** `//sc`, `//skillchainsredux`
 
 It was called Skillchains up to 3.2 (see Install for moving over).
 
@@ -49,7 +49,9 @@ what you have equipped.
 doesn't know yet; it says why in chat), while nui waits for the game at login, or after
 `//sc ui text`. It's the original display, unchanged, with its settings in `data/settings.xml`.
 
-## Degei and Aita (Sortie D and H)
+## Sortie bosses
+
+### Degei and Aita
 
 These two bosses take the element of the TP move they used last and **absorb** it, so any skillchain
 carrying that element heals them (and makes them stronger). SkillchainsRedux watches their moves and
@@ -84,8 +86,22 @@ element heals him too, and the window doesn't know which those are.
 You only see his moves when you're close enough for the game to send them, so after zoning in, or
 coming from far away, the warning starts with his next move. `//sc absorb off` turns it all off;
 `//sc test degei` shows it on a pretend chain, with a different move each loop.
+`//sc absorb off` turns off every Sortie boss warning on this page.
 
 Sources: BG-Wiki's Degei and Aita pages, and FFXIAH's Sortie weapon skill thread (topic 58847).
+
+### Dhartok, Skomora, Triboulex, Gartell and Leshonn
+
+These never want one kind of skillchain, whatever they're doing, so their warning is always the same
+one line while they're your target:
+
+| Boss | Don't make |
+| --- | --- |
+| Dhartok, Skomora, Triboulex | Darkness (and Umbra) |
+| Gartell, Leshonn | Light (and Radiance) |
+
+A weapon skill on the list that would make one is dimmed and marked **AVOID**. `//sc test dhartok` (or any
+of the five names) shows it on the test chain.
 
 ## Commands
 
@@ -134,9 +150,9 @@ Showing it:
 
 Testing:
 
-    //sc test [degei]      -- test mode on/off (below); degei adds the boss warning
+    //sc test [<boss>]     -- test mode on/off (below); a Sortie boss's name adds its warning
 
-    //sc absorb [on|off]   -- the Degei / Aita warning (on by default)
+    //sc absorb [on|off]   -- the Sortie boss warnings (on by default)
 
 `//sc help` lists them all in game.
 
@@ -213,7 +229,8 @@ one hook and one copy of the game's art.
   the top).
 - `skills.lua`: skill properties.
 - `sc_nui.lua`: draws the window with nui.
-- `sc_absorb.lua`: Degei's and Aita's moves and what each one absorbs.
+- `sc_absorb.lua`: the Sortie bosses' warnings: Degei's and Aita's moves and what each absorbs, and the
+  other bosses' fixed lists.
 - `nexus_client.lua`: lets Nexus manage it (keep it, unchanged, when changing the addon).
 - `update_check.lua`: the update check.
 - `libs/_skillchainsredux.dll`, `plugin/`: the DLL and its source.

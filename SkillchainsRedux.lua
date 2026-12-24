@@ -28,7 +28,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 _addon.author = 'Valdimar @ Phoenix'
 _addon.commands = {'sc', 'skillchainsredux'}  -- Nexus talks to an addon by its folder name
 _addon.name = 'SkillchainsRedux'
-_addon.version = '3.5'
+_addon.version = '3.6'
 
 require('luau')
 require('pack')
@@ -57,7 +57,7 @@ default.color = false
 default.display = {text={size=12,font='Consolas'},pos={x=750,y=0},bg={visible=true}}
 default.ui = 'nui'                  -- nui: one of the game's own windows; text: the text box
 default.hide_in_cutscene = true
-default.absorb = true              -- warn which skillchains heal Degei / Aita (Sortie D / H)
+default.absorb = true              -- warn which skillchains Sortie bosses mustn't get (Degei, Aita, Dhartok...)
 default.nui = {x=-1, y=-1, scale='ui', mouse='ui', lock=false}
 
 -- Called Skillchains up to 3.2: the first load copies that folder's settings if there are none here yet.
@@ -85,7 +85,7 @@ if settings.nui.x < 0 or settings.nui.y < 0 then  -- first run: start where the 
     settings.nui.x, settings.nui.y = settings.display.pos.x, settings.display.pos.y
 end
 skill_props = texts.new('',settings.display,settings)
-absorb_box = texts.new('', settings.display)  -- the text box's warning while no chain is up (Degei / Aita)
+absorb_box = texts.new('', settings.display)  -- the text box's warning while no chain is up (Sortie bosses)
 message_ids = S{110,185,187,317,802}
 skillchain_ids = S{288,289,290,291,292,293,294,295,296,297,298,299,300,301,385,386,387,388,389,390,391,392,393,394,395,396,397,767,768,769,770}
 buff_dur = {[163]=40,[164]=30,[470]=60}
@@ -285,7 +285,7 @@ function rows_text(rows, ab)
             '%-16s → Lv.%d %s%-14s\\cr':format(r.name, r.lv, colors[r.prop], r.prop) or
             '%-16s → Lv.%d %-14s':format(r.name, r.lv, r.prop)
         if ab and absorb.heals(r.prop, ab) then
-            line = line .. ' \\cs(255,60,60)HEALS\\cr'
+            line = line .. (ab.fixed and ' \\cs(255,60,60)AVOID\\cr' or ' \\cs(255,60,60)HEALS\\cr')
         end
         t[#t+1] = line
     end
@@ -294,6 +294,9 @@ end
 
 -- the text box's warning: what the boss absorbs and which skillchains not to make
 function absorb_text(ab)
+    if ab.fixed then
+        return '\\cs(255,60,60)%s: don\'t make\\cr %s':format(ab.boss, table.concat(ab.fixed, ', '))
+    end
     return '\\cs(255,60,60)%s absorbs %s\\cr (%s, weak to %s)\n\\cs(255,60,60)Don\'t make:\\cr %s':format(
         ab.boss, absorb.element_name(ab.element), ab.move, absorb.element_name(absorb.WEAK[ab.element]),
         table.concat(absorb.avoid(ab), ', '))
@@ -301,6 +304,9 @@ end
 
 -- the nui window's warning (sc_nui draws it above the timer)
 function absorb_model(ab)
+    if ab.fixed then
+        return {boss=ab.boss, avoid=ab.fixed, fixed=true}
+    end
     return {boss=ab.boss, element=ab.element, element_name=absorb.element_name(ab.element), move=ab.move,
         weak=absorb.element_name(absorb.WEAK[ab.element]), avoid=absorb.avoid(ab)}
 end
@@ -374,7 +380,7 @@ windower.register_event('prerender', function()
     targ_id = targ and targ.id
     local reson = resonating[targ_id]
     local timer = reson and (reson.times - now) or 0
-    local ab = settings.absorb and absorb.get(targ_id) or nil
+    local ab = settings.absorb and absorb.for_target(targ) or nil
 
     if targ and targ.hpp > 0 and timer > 0 and not in_cutscene() then
         local tm
@@ -427,7 +433,7 @@ windower.register_event('prerender', function()
             reson.timer = tm.kind == 'wait' and '\\cs(255,0,0)Wait  %.1f\\cr':format(tm.secs) or
                 tm.kind == 'go' and '\\cs(0,255,0)Go!   %.1f\\cr':format(tm.secs) or
                 'Burst %d':format(tm.secs)
-            local key = ab and ab.element or ''
+            local key = ab and (ab.element or ab.boss) or ''
             if reson.disp_key ~= key then
                 reson.disp_info, reson.disp_key = nil, key
             end
@@ -519,7 +525,7 @@ function test_target(now)
             test.phase, test.next = 3, now + 9
         end
     end
-    return {id=TEST_ID, hpp=100}
+    return {id=TEST_ID, hpp=100, name=test.name}
 end
 
 function apply_properties(target, resource, action_id, properties, delay, step, closed, bound)
@@ -676,11 +682,16 @@ windower.register_event('addon command', function(cmd, ...)
             hide_display()
         else
             visible = nil
-            test = {phase=0, next=0, boss=a1 == 'degei' or a1 == 'aita', move=0}
+            local fixed_name
+            for name in pairs(absorb.FIXED) do
+                if a1 == name:lower() then fixed_name = name end
+            end
+            test = {phase=0, next=0, boss=a1 == 'degei' or a1 == 'aita', move=0, name=fixed_name}
         end
         next_frame = os.clock()
         windower.add_to_chat(207, '%s: test mode %s.':format(_addon.name, not test and 'off' or test.boss and
             'on: a pretend chain on a pretend Degei, a different TP move each loop (//sc test again to stop)' or
+            test.name and 'on: a pretend chain on a pretend %s (//sc test again to stop)':format(test.name) or
             'on: a pretend chain plays on a loop (//sc test again to stop)'))
     elseif cmd == 'absorb' then
         if a1 == 'on' or a1 == 'off' then
@@ -693,7 +704,7 @@ windower.register_event('addon command', function(cmd, ...)
         config.save(settings)
         if not settings.absorb then absorb.clear() end
         next_frame = os.clock()
-        windower.add_to_chat(207, '%s: Degei / Aita warnings %s.':format(_addon.name, settings.absorb and 'on' or 'off'))
+        windower.add_to_chat(207, '%s: Sortie boss warnings %s.':format(_addon.name, settings.absorb and 'on' or 'off'))
     elseif cmd == 'cutscene' then
         settings.hide_in_cutscene = not settings.hide_in_cutscene
         config.save(settings)
@@ -726,7 +737,7 @@ windower.register_event('addon command', function(cmd, ...)
         assert(loadstring(table.concat({...}, ' ')))()
     else
         windower.add_to_chat(207, '%s: valid commands [save | move | burst | weapon | spell | pet | props | step | timer | color | aeonic]':format(_addon.name))
-        windower.add_to_chat(207, '%s: window [ui [nui|text] | scale ui|one|<n> | lock | unlock | pos <x> <y> | mouse ui|window | cutscene | show | hide | test [degei] | absorb]':format(_addon.name))
+        windower.add_to_chat(207, '%s: window [ui [nui|text] | scale ui|one|<n> | lock | unlock | pos <x> <y> | mouse ui|window | cutscene | show | hide | test [degei|dhartok|gartell|...] | absorb]':format(_addon.name))
     end
 end)
 

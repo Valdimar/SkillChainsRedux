@@ -184,14 +184,18 @@ function V.draw(m)
         local a = m.absorb
         local parts, x = {}, 0
         local function part(s, c) parts[#parts + 1] = {x = x, s = s, c = c}; x = x + tw(s) end
-        part(ascii(a.boss) .. ' absorbs ', RED)
-        part(a.element_name, col and EL[a.element] or RED)
-        part('  (' .. ascii(a.move) .. ', weak to ' .. a.weak .. ')', DIM)
-        lines[#lines + 1] = {y = y, parts = parts}
-        need = max(need, x)
-        y = y + LINE
-        parts, x = {}, 0
-        part("Don't make: ", RED)
+        if a.fixed then
+            part(ascii(a.boss) .. ": don't make ", RED)
+        else
+            part(ascii(a.boss) .. ' absorbs ', RED)
+            part(a.element_name, col and EL[a.element] or RED)
+            part('  (' .. ascii(a.move) .. ', weak to ' .. a.weak .. ')', DIM)
+            lines[#lines + 1] = {y = y, parts = parts}
+            need = max(need, x)
+            y = y + LINE
+            parts, x = {}, 0
+            part("Don't make: ", RED)
+        end
         for i, p in ipairs(a.avoid) do
             if i > 1 then part(', ', GREY) end
             part(p, col and EL[p] or WHITE)
@@ -252,7 +256,7 @@ function V.draw(m)
     end
 
     local rows = m.rows or {}
-    local c_lv, c_prop, c_heal = 0, 0, 0
+    local c_lv, c_prop, c_heal, tag = 0, 0, 0, 'HEALS'
     if #rows > 0 then
         if #lines > 0 and not lines[#lines].rule then
             lines[#lines + 1] = {y = y + 3, rule = true}
@@ -268,7 +272,8 @@ function V.draw(m)
         c_lv = nw + 14
         c_prop = c_lv + lw + 10
         c_heal = c_prop + pw + 10
-        need = max(need, any_heal and c_heal + tw('HEALS') or c_prop + pw)
+        tag = m.absorb and m.absorb.fixed and 'AVOID' or 'HEALS'
+        need = max(need, any_heal and c_heal + tw(tag) or c_prop + pw)
         for _, r in ipairs(rows) do
             lines[#lines + 1] = {y = y, row = r}
             y = y + LINE
@@ -303,7 +308,7 @@ function V.draw(m)
                 text(PAD_X, l.y, RED_DIM, r.name)
                 text(PAD_X + c_lv, l.y, RED_DIM, r.lvs)
                 text(PAD_X + c_prop, l.y, RED_DIM, r.prop)
-                text(PAD_X + c_heal, l.y, RED, 'HEALS')
+                text(PAD_X + c_heal, l.y, RED, tag)
             else
                 text(PAD_X, l.y, WHITE, r.name)
                 text(PAD_X + c_lv, l.y, r.lv >= 3 and 'FFD98AFF' or GREY, r.lvs)
