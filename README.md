@@ -4,7 +4,7 @@
 *Skillchains redone: drawn with [nui](https://github.com/jintawk/nui) as one of the game's own
 windows, with updates for newer skills. Started from Ivaar's Skillchains.*
 
-**Author:** Valdimar @ Phoenix  **Version:** 3.7  **Commands:** `//sc`, `//skillchainsredux`
+**Author:** Valdimar @ Phoenix  **Version:** 3.8  **Commands:** `//sc`, `//skillchainsredux`
 
 It was called Skillchains up to 3.2 (see Install for moving over).
 
@@ -93,16 +93,15 @@ Sources: BG-Wiki's Degei and Aita pages, and FFXIAH's Sortie weapon skill thread
 ### Dhartok, Skomora, Triboulex, Gartell and Leshonn
 
 These never want one kind of skillchain, whatever they're doing: they absorb its damage or get stronger
-from it. Their warning is always the same while they're your target, for example
-"Dhartok absorbs Darkness or gets stronger from it" and "Don't make: Darkness, Umbra":
+from it. While one of them is your target, any weapon skill on the list that would make one is dimmed and
+marked **AVOID** (no lines on top for these):
 
-| Boss | Don't make |
+| Boss | Avoid |
 | --- | --- |
 | Dhartok, Skomora, Triboulex | Darkness (and Umbra) |
 | Gartell, Leshonn | Light (and Radiance) |
 
-A weapon skill on the list that would make one is dimmed and marked **AVOID**. `//sc test dhartok` (or any
-of the five names) shows it on the test chain.
+`//sc test dhartok` (or any of the five names) shows it on the test chain.
 
 ## Commands
 

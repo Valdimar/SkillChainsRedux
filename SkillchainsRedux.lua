@@ -28,7 +28,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 _addon.author = 'Valdimar @ Phoenix'
 _addon.commands = {'sc', 'skillchainsredux'}  -- Nexus talks to an addon by its folder name
 _addon.name = 'SkillchainsRedux'
-_addon.version = '3.7'
+_addon.version = '3.8'
 
 require('luau')
 require('pack')
@@ -276,7 +276,7 @@ end
 -- the text box's lines for the rows check_results() found
 function rows_text(rows, ab)
     local t = {}
-    if ab then
+    if ab and not ab.fixed then  -- the fixed bosses get only the AVOID marks, no lines on top
         t[#t+1] = absorb_text(ab)
     end
     for k=1,#rows do
@@ -292,12 +292,8 @@ function rows_text(rows, ab)
     return _raw.table.concat(t, '\n')
 end
 
--- the text box's warning: what the boss absorbs and which skillchains not to make
+-- the text box's warning for Degei / Aita: what he absorbs and which skillchains not to make
 function absorb_text(ab)
-    if ab.fixed then
-        return '\\cs(255,60,60)%s absorbs %s\\cr or gets stronger from it\n\\cs(255,60,60)Don\'t make:\\cr %s':format(
-            ab.boss, ab.fixed[1], table.concat(ab.fixed, ', '))
-    end
     return '\\cs(255,60,60)%s absorbs %s\\cr (%s, weak to %s)\n\\cs(255,60,60)Don\'t make:\\cr %s':format(
         ab.boss, absorb.element_name(ab.element), ab.move, absorb.element_name(absorb.WEAK[ab.element]),
         table.concat(absorb.avoid(ab), ', '))
@@ -445,7 +441,7 @@ windower.register_event('prerender', function()
             skill_props:update(reson)
             skill_props:show()
         end
-    elseif targ and targ.hpp > 0 and ab and not in_cutscene() then
+    elseif targ and targ.hpp > 0 and ab and not ab.fixed and not in_cutscene() then
         -- no chain on him yet: the warning alone, so nobody opens into a healing chain
         skill_props:hide()
         if view.active() then

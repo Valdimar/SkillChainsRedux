@@ -168,7 +168,8 @@ end
      rows = {{name = ..., lv = n, prop = ...}, ...},
      colour = bool, note = {'line', ...} (the move placeholder),
      absorb = {boss, element, element_name, move, weak, avoid = {'Liquefaction', ...}} or nil
-              (rows then carry heals = true for a skillchain that would heal him)}
+              (rows then carry heals = true for a skillchain that would heal him);
+              absorb.fixed: no lines on top, the rows are only marked AVOID}
 ]]
 function V.draw(m)
     local cmds, n = {}, 0
@@ -180,29 +181,18 @@ function V.draw(m)
     local lines, y = {}, TOP
     local need = 0
 
-    if m.absorb then
+    if m.absorb and not m.absorb.fixed then
         local a = m.absorb
         local parts, x = {}, 0
         local function part(s, c) parts[#parts + 1] = {x = x, s = s, c = c}; x = x + tw(s) end
-        if a.fixed then
-            part(ascii(a.boss) .. ' absorbs ', RED)
-            part(a.avoid[1], col and EL[a.avoid[1]] or RED)
-            part(' or gets stronger from it', DIM)
-            lines[#lines + 1] = {y = y, parts = parts}
-            need = max(need, x)
-            y = y + LINE
-            parts, x = {}, 0
-            part("Don't make: ", RED)
-        else
-            part(ascii(a.boss) .. ' absorbs ', RED)
-            part(a.element_name, col and EL[a.element] or RED)
-            part('  (' .. ascii(a.move) .. ', weak to ' .. a.weak .. ')', DIM)
-            lines[#lines + 1] = {y = y, parts = parts}
-            need = max(need, x)
-            y = y + LINE
-            parts, x = {}, 0
-            part("Don't make: ", RED)
-        end
+        part(ascii(a.boss) .. ' absorbs ', RED)
+        part(a.element_name, col and EL[a.element] or RED)
+        part('  (' .. ascii(a.move) .. ', weak to ' .. a.weak .. ')', DIM)
+        lines[#lines + 1] = {y = y, parts = parts}
+        need = max(need, x)
+        y = y + LINE
+        parts, x = {}, 0
+        part("Don't make: ", RED)
         for i, p in ipairs(a.avoid) do
             if i > 1 then part(', ', GREY) end
             part(p, col and EL[p] or WHITE)
