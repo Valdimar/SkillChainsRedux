@@ -28,7 +28,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 _addon.author = 'Valdimar @ Phoenix'
 _addon.commands = {'sc', 'skillchainsredux'}  -- Nexus talks to an addon by its folder name
 _addon.name = 'SkillchainsRedux'
-_addon.version = '3.8'
+_addon.version = '3.9'
 
 require('luau')
 require('pack')

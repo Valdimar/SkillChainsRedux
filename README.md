@@ -4,7 +4,7 @@
 *Skillchains redone: drawn with [nui](https://github.com/jintawk/nui) as one of the game's own
 windows, with updates for newer skills. Started from Ivaar's Skillchains.*
 
-**Author:** Valdimar @ Phoenix  **Version:** 3.8  **Commands:** `//sc`, `//skillchainsredux`
+**Author:** Valdimar @ Phoenix  **Version:** 3.9  **Commands:** `//sc`, `//skillchainsredux`
 
 It was called Skillchains up to 3.2 (see Install for moving over).
 
@@ -98,7 +98,8 @@ marked **AVOID** (no lines on top for these):
 
 | Boss | Avoid |
 | --- | --- |
-| Dhartok, Skomora, Triboulex | Darkness (and Umbra) |
+| Dhartok | Darkness (and Umbra), Distortion |
+| Skomora, Triboulex | Darkness (and Umbra) |
 | Gartell, Leshonn | Light (and Radiance) |
 
 `//sc test dhartok` (or any of the five names) shows it on the test chain.

@@ -7,8 +7,8 @@
     for each move. Vivisection leaves them with no element until their next move.
 
     Other Sortie bosses never want one kind of skillchain, whatever they do: they absorb its damage or
-    get stronger from it (Valdimar, 2026-12-23). Dhartok, Skomora and Triboulex: Darkness; Gartell and
-    Leshonn: Light. Umbra and Radiance, the level 4 forms, count too. Those are A.FIXED, found by the
+    get stronger from it (Valdimar, 2026-12-23). Dhartok, Skomora and Triboulex: Darkness (Dhartok
+    Distortion too, 2026-12-24); Gartell and Leshonn: Light. Umbra and Radiance, the level 4 forms, count too. Those are A.FIXED, found by the
     target's name.
 
     The moves are read from action packets (category 11: a monster's TP move finishing), by name, so
@@ -27,7 +27,7 @@ A.MOVES = {
 A.RESET = {['Vivisection'] = true}
 A.BOSSES = {['Degei'] = true, ['Aita'] = true}
 A.FIXED = {
-    ['Dhartok'] = {'Darkness', 'Umbra'},
+    ['Dhartok'] = {'Darkness', 'Umbra', 'Distortion'},  -- Distortion: Valdimar, 2026-12-24
     ['Skomora'] = {'Darkness', 'Umbra'},
     ['Triboulex'] = {'Darkness', 'Umbra'},
     ['Gartell'] = {'Light', 'Radiance'},
