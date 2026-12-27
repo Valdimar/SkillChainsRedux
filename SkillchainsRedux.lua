@@ -28,7 +28,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 _addon.author = 'Valdimar @ Phoenix'
 _addon.commands = {'sc', 'skillchainsredux'}  -- Nexus talks to an addon by its folder name
 _addon.name = 'SkillchainsRedux'
-_addon.version = '3.9'
+_addon.version = '3.10'
 
 require('luau')
 require('pack')
@@ -321,12 +321,16 @@ end
 
 local next_frame = os.clock()
 
+-- true while the window should stay away: you're dead (status 2 or 3, or no HP left), or in a cutscene / NPC talk
 local function in_cutscene()
-    if not settings.hide_in_cutscene then
+    local player = windower.ffxi.get_player()
+    if not player then
         return false
     end
-    local player = windower.ffxi.get_player()
-    return player and player.status == 4
+    if player.status == 2 or player.status == 3 or (player.vitals and player.vitals.hp == 0) then
+        return true
+    end
+    return settings.hide_in_cutscene and player.status == 4
 end
 
 function hide_display()

@@ -4,7 +4,7 @@
 *Skillchains redone: drawn with [nui](https://github.com/jintawk/nui) as one of the game's own
 windows, with updates for newer skills. Started from Ivaar's Skillchains.*
 
-**Author:** Valdimar @ Phoenix  **Version:** 3.9  **Commands:** `//sc`, `//skillchainsredux`
+**Author:** Valdimar @ Phoenix  **Version:** 3.10  **Commands:** `//sc`, `//skillchainsredux`
 
 It was called Skillchains up to 3.2 (see Install for moving over).
 
@@ -40,8 +40,9 @@ what you have equipped.
 - **Size:** drawn at the game's UI scale by default (on a 4K screen with a 1920-wide UI it's twice
   as big, like the game's own windows). `//sc scale one` draws 1:1 screen pixels, or give a
   number (`//sc scale 1.5`).
-- **Hides** during cutscenes and NPC conversations (`//sc cutscene` turns that off), and when the
-  target dies, the window closes or you zone.
+- **Hides** while you're dead, during cutscenes and NPC conversations (`//sc cutscene` turns those
+  off, not the dead one), and when the target dies, the window closes or you zone. It comes back once
+  you're raised.
 - Text in the game font is ASCII only: anything else shows as `?`.
 - The first time it loads, the window goes where your text box was.
 
