@@ -28,7 +28,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 _addon.author = 'Valdimar @ Phoenix'
 _addon.commands = {'sc', 'skillchainsredux'}  -- Nexus talks to an addon by its folder name
 _addon.name = 'SkillchainsRedux'
-_addon.version = '3.10'
+_addon.version = '3.11'
 
 require('luau')
 require('pack')
@@ -57,6 +57,7 @@ default.color = false
 default.display = {text={size=12,font='Consolas'},pos={x=750,y=0},bg={visible=true}}
 default.ui = 'nui'                  -- nui: one of the game's own windows; text: the text box
 default.hide_in_cutscene = true
+default.shown = true               -- //sc show / hide, saved per character
 default.absorb = true              -- warn which skillchains Sortie bosses mustn't get (Degei, Aita, Dhartok...)
 default.nui = {x=-1, y=-1, scale='ui', mouse='ui', lock=false}
 
@@ -81,6 +82,7 @@ do
 end
 
 settings = config.load(default)
+hidden = not settings.shown
 if settings.nui.x < 0 or settings.nui.y < 0 then  -- first run: start where the text box was
     settings.nui.x, settings.nui.y = settings.display.pos.x, settings.display.pos.y
 end
@@ -177,7 +179,7 @@ initialize = function(text, settings)
         properties:append('${timer}')
     end
     if settings.Show.step[info.job] then
-        properties:append('Step: ${step} → ${name}')
+        properties:append('Step: ${step} → ${name}${who}')
     end
     if settings.Show.props[info.job] then
         properties:append('[${props}] ${elements}')
@@ -402,6 +404,8 @@ windower.register_event('prerender', function()
             return
         end
         reson.name = res[reson.res][reson.id].name
+        reson.by = reson.by or actor_name(reson.actor)
+        reson.who = reson.by and ' (%s)':format(reson.by) or ''
         local show_el = reson.step > 1 and settings.Show.burst[info.job]
         if view.active() then
             skill_props:hide()
@@ -416,7 +420,7 @@ windower.register_event('prerender', function()
                 m.timer = tm
             end
             if settings.Show.step[info.job] then
-                m.step, m.name = reson.step, reson.name
+                m.step, m.name, m.who = reson.step, reson.name, reson.by
             end
             if settings.Show.props[info.job] then
                 if reson.bound then
@@ -540,7 +544,8 @@ function apply_properties(target, resource, action_id, properties, delay, step, 
         times=clock+delay+8-step,
         step=step,
         closed=closed,
-        bound=bound
+        bound=bound,
+        actor=chain_actor,
     }
     if target == targ_id then
         next_frame = clock
@@ -556,6 +561,7 @@ function action_handler(act)
     end
 
     local actor = actionpacket:get_id()
+    chain_actor = actor  -- apply_properties keeps it, so the window can say whose step it was
     local target = actionpacket:get_targets()()
     local action = target:get_actions()()
     local message_id = action:get_message_id()
@@ -586,6 +592,16 @@ function action_handler(act)
         buffs[actor] = buffs[actor] or {}
         buffs[actor][param] = buff_dur[param] + os.time()
     end
+    chain_actor = nil
+end
+
+-- whose weapon skill (or pet move, or spell) made a step: their name, or nil for your own
+function actor_name(id)
+    if not id or id == info.player then
+        return nil
+    end
+    local mob = windower.ffxi.get_mob_by_id(id)
+    return mob and mob.name or nil
 end
 
 ActionPacket.open_listener(action_handler)
@@ -673,6 +689,8 @@ windower.register_event('addon command', function(cmd, ...)
         else
             hidden = cmd == 'hide'
         end
+        settings.shown = not hidden
+        config.save(settings)
         next_frame = os.clock()
         windower.add_to_chat(207, '%s: display %s.':format(_addon.name, hidden and 'hidden until //sc show' or 'shown'))
     elseif cmd == 'test' then
@@ -747,6 +765,7 @@ windower.register_event('job change', function(job, lvl)
     if job ~= info.job then
         info.job = job
         config.reload(settings)
+        hidden = not settings.shown
     end
 end)
 
@@ -787,6 +806,7 @@ windower.register_event('unload', function()
 end)
 
 windower.register_event('login', function()
+    hidden = not settings.shown  -- the config lib has loaded this character's settings by now
     view.place()
 end)
 

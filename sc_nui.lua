@@ -163,7 +163,7 @@ end
 
 --[[ model:
     {timer = {kind = 'wait'|'go'|'burst', secs = n, frac = 0..1} or nil,
-     step = n or nil, name = 'Savage Blade' or nil,
+     step = n or nil, name = 'Savage Blade' or nil, who = 'Bob' or nil (someone else's step),
      props = {'Fusion', ...} or nil, bound = n or nil, elements = {'Fire', 'Light'} or nil,
      rows = {{name = ..., lv = n, prop = ...}, ...},
      colour = bool, note = {'line', ...} (the move placeholder),
@@ -215,8 +215,9 @@ function V.draw(m)
     end
     if m.step and m.name then
         local a, b = 'Step ' .. m.step, ascii(m.name)
-        lines[#lines + 1] = {y = y, step = a, name = b}
-        need = max(need, tw(a) + 10 + tw(b))
+        local c = m.who and ('  (' .. ascii(m.who) .. ')') or nil
+        lines[#lines + 1] = {y = y, step = a, name = b, who = c}
+        need = max(need, tw(a) + 10 + tw(b) + (c and tw(c) or 0))
         y = y + LINE
     end
     if m.bound or (m.props and #m.props > 0) or (m.elements and #m.elements > 0) then
@@ -293,6 +294,9 @@ function V.draw(m)
         elseif l.step then
             text(PAD_X, l.y, GREY, l.step)
             text(PAD_X + tw(l.step) + 10, l.y, WHITE, l.name)
+            if l.who then
+                text(PAD_X + tw(l.step) + 10 + tw(l.name), l.y, DIM, l.who)
+            end
         elseif l.parts then
             for _, p in ipairs(l.parts) do text(PAD_X + p.x, l.y, p.c, p.s) end
         elseif l.note then

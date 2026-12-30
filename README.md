@@ -4,7 +4,7 @@
 *Skillchains redone: drawn with [nui](https://github.com/jintawk/nui) as one of the game's own
 windows, with updates for newer skills. Started from Ivaar's Skillchains.*
 
-**Author:** Valdimar @ Phoenix  **Version:** 3.10  **Commands:** `//sc`, `//skillchainsredux`
+**Author:** Valdimar @ Phoenix  **Version:** 3.11  **Commands:** `//sc`, `//skillchainsredux`
 
 It was called Skillchains up to 3.2 (see Install for moving over).
 
@@ -31,7 +31,8 @@ what you have equipped.
 - **Timer row:** red **Wait** while the chain can't be continued yet, green **Go!** while it can,
   blue **Burst** once the chain is closed. The gauge under it fills during Wait and drains during
   Go! and Burst, so you can see the window closing at a glance.
-- **Step row:** the step and the skill that made it.
+- **Step row:** the step and the skill that made it, with the name of whoever used it when it wasn't
+  you (`Step 1  Fast Blade  (Bob)`).
 - **Properties row:** what's resonating, then the burst elements in brackets (from step 2).
   `//sc color` colours every property and element (lv.3 rows' `Lv.` is gold either way).
 - **Rows:** each skill that continues the chain, strongest first: name, level, the result.
@@ -148,7 +149,7 @@ The window:
 
 Showing it:
 
-    //sc hide / show / toggle  -- hide the display until //sc show (until a reload)
+    //sc hide / show / toggle  -- hide the display until //sc show (saved per character)
 
 Testing:
 
@@ -175,7 +176,7 @@ it. It doesn't stay on after a reload.
 
 ## Nexus
 
-SkillchainsRedux carries `nexus_client.lua` (from Nexus 1.0, unchanged), so when **Nexus** (the manager
+SkillchainsRedux carries `nexus_client.lua` (from Nexus 1.1, unchanged), so when **Nexus** (the manager
 for the nui addons) is loaded it reports in by itself: Nexus decides which window is drawn on top
 where two overlap, and its panel can show, hide, lock and unlock SkillchainsRedux (`//sc show` / `hide`
 / `lock` / `unlock`). Nothing is sent anywhere while Nexus isn't loaded. Nexus talks to it as
@@ -236,7 +237,7 @@ one hook and one copy of the game's art.
 - `nexus_client.lua`: lets Nexus manage it (keep it, unchanged, when changing the addon).
 - `update_check.lua`: the update check.
 - `libs/_skillchainsredux.dll`, `plugin/`: the DLL and its source.
-- `data/settings.xml`: settings: `ui` (nui or text), `hide_in_cutscene`, `absorb`, and `nui`
+- `data/settings.xml`: settings: `ui` (nui or text), `hide_in_cutscene`, `shown`, `absorb`, and `nui`
   (`x`, `y`, `scale`, `mouse`, `lock`).
 
 ## Credits

@@ -1,5 +1,5 @@
 --[[
-    nexus_client.lua - lets an addon be managed by Nexus (protocol 1). Copy this file, unchanged, into
+    nexus_client.lua (Nexus 1.1) - lets an addon be managed by Nexus (protocol 1). Copy this file, unchanged, into
     any nui addon's folder. Nexus ships the master copy; every managed addon carries its own.
 
     What it does, all by itself once set up:
@@ -19,11 +19,15 @@
             state = function() return {shown = true, locked = false} end,   -- optional
             verbs = {show = 'show', hide = 'hide', toggle = 'toggle', lock = 'lock', unlock = 'unlock'},
             on_active = function(on) end,                   -- optional: Nexus started / stopped ordering
+            on_windows = function(list) end,                -- optional (1.1): the other windows changed
         }
         -- every frame (prerender):        nexus.tick()
         -- first thing in 'addon command': if nexus.command(cmd, ...) then return end
         -- in 'unload':                    nexus.unload()
         -- anywhere:                       nexus.active()  -> true while Nexus decides the draw order
+        -- (1.1, for docking) nexus.watch(true): Nexus keeps the addon told where every other shown
+        -- window is; nexus.windows() -> {[name] = {{x, y, w, h}, ...}} in window pixels, or {}.
+        -- Pass the rest of the command's words on: nexus.command(cmd, sub, ...).
 
     verbs are the addon's OWN commands for those actions (what you'd type after //<command>), so Nexus's
     panel and //nx show|hide|lock|unlock can drive any addon without knowing it. Leave out what the addon
@@ -33,7 +37,9 @@
       addon -> Nexus   nexus reg <cmd> <proto> <name> <version> <nui name> <folder> <verbs|->
                        nexus rect <cmd> <flags|-> [<x> <y> <w> <h>]...     (flags: shown,locked)
                        nexus bye <cmd>
+                       nexus watch <cmd> on|off                              (1.1)
       Nexus -> addon   <cmd> nexus ack | hello | bye
+                       <cmd> nexus windows <Name>=<x>,<y>,<w>,<h>[+...]... | -   (1.1, to watchers)
     verbs are "show=show,lock=lock+on" ('+' for a space). Unknown words are ignored by both sides, so
     later versions can add to it.
 ]]
@@ -53,6 +59,8 @@ local registered = false      -- Nexus answered our reg
 local reg_at = -1e9
 local frames = 0
 local last_msg, last_at = nil, 0
+local watching = false        -- (1.1) the addon wants the other windows
+local others = {}             -- (1.1) [name] = {{x, y, w, h}, ...}, from Nexus
 
 local function word(s) return (tostring(s or '?'):gsub('%s', '_')) end
 
@@ -143,6 +151,7 @@ function N.tick()
             if not present then
                 local was = registered
                 registered, last_msg, reg_at = false, nil, -1e9
+                others = {}
                 if was then set_active(false) end
             end
         end
@@ -163,7 +172,7 @@ function N.tick()
 end
 
 --- //<cmd> nexus ...: Nexus talking to us. True when it was ours (the addon should return).
-function N.command(c, sub)
+function N.command(c, sub, ...)
     if not c or tostring(c):lower() ~= 'nexus' then return false end
     if not cfg then return true end
     sub = tostring(sub or ''):lower()
@@ -171,13 +180,31 @@ function N.command(c, sub)
         local was = registered
         present, registered, last_msg = true, true, nil
         if not was then set_active(true) end
+        if watching then send('watch ' .. cmd .. ' on') end
+    elseif sub == 'windows' then            -- (1.1) where the other windows are
+        local list = {}
+        for _, item in ipairs({...}) do
+            local name, boxes = tostring(item):match('^([^=]+)=(.+)$')
+            if name then
+                local rs = {}
+                for b in boxes:gmatch('[^+]+') do
+                    local x, y, w, h = b:match('^(-?%d+),(-?%d+),(%d+),(%d+)$')
+                    if x then rs[#rs + 1] = {tonumber(x), tonumber(y), tonumber(w), tonumber(h)} end
+                end
+                if #rs > 0 then list[name] = rs end
+            end
+        end
+        others = list
+        if cfg.on_windows then pcall(cfg.on_windows, list) end
     elseif sub == 'hello' then              -- Nexus doesn't know us (it reloaded): register again
         local was = registered
         present, registered, reg_at, last_msg = true, false, -1e9, nil
+        others = {}
         if was then set_active(false) end
     elseif sub == 'bye' then                -- Nexus is unloading
         local was = registered
         present, registered, reg_at, last_msg = false, false, -1e9, nil
+        others = {}
         if was then set_active(false) end
     end
     return true
@@ -190,5 +217,17 @@ end
 
 --- True while Nexus decides which window nui draws on top.
 function N.active() return registered end
+
+--- (1.1) Ask Nexus to keep us told where the other windows are (or stop).
+function N.watch(on)
+    on = on and true or false
+    if on == watching then return end
+    watching = on
+    if not on then others = {} end
+    if registered and cmd then send('watch ' .. cmd .. (on and ' on' or ' off')) end
+end
+
+--- (1.1) The other shown windows, from Nexus: {[name] = {{x, y, w, h}, ...}} in window pixels.
+function N.windows() return others end
 
 return N
