@@ -4,7 +4,7 @@
 *Skillchains redone: drawn with [nui](https://github.com/jintawk/nui) as one of the game's own
 windows, with updates for newer skills. Started from Ivaar's Skillchains.*
 
-**Author:** Valdimar @ Phoenix  **Version:** 3.11  **Commands:** `//sc`, `//skillchainsredux`
+**Author:** Valdimar @ Phoenix  **Version:** 3.12  **Commands:** `//sc`, `//skillchainsredux`
 
 It was called Skillchains up to 3.2 (see Install for moving over).
 
@@ -31,6 +31,9 @@ what you have equipped.
 - **Timer row:** red **Wait** while the chain can't be continued yet, green **Go!** while it can,
   blue **Burst** once the chain is closed. The gauge under it fills during Wait and drains during
   Go! and Burst, so you can see the window closing at a glance.
+- **Your party's chains only:** chains made by people outside your party don't show. You, your party
+  members (trusts too) and all of your pets count. If your party then continues an outsider's chain, it shows
+  from the step it's really at. `//sc party off` shows everyone's again.
 - **Step row:** the step and the skill that made it, with the name of whoever used it when it wasn't
   you (`Step 1  Fast Blade  (Bob)`).
 - **Properties row:** what's resonating, then the burst elements in brackets (from step 2).
@@ -147,6 +150,8 @@ The window:
 
     //sc cutscene          -- hide in cutscenes and NPC conversations on/off
 
+    //sc party [on|off]    -- only chains your party makes (on by default; below)
+
 Showing it:
 
     //sc hide / show / toggle  -- hide the display until //sc show (saved per character)
@@ -237,7 +242,7 @@ one hook and one copy of the game's art.
 - `nexus_client.lua`: lets Nexus manage it (keep it, unchanged, when changing the addon).
 - `update_check.lua`: the update check.
 - `libs/_skillchainsredux.dll`, `plugin/`: the DLL and its source.
-- `data/settings.xml`: settings: `ui` (nui or text), `hide_in_cutscene`, `shown`, `absorb`, and `nui`
+- `data/settings.xml`: settings: `ui` (nui or text), `hide_in_cutscene`, `party_only`, `shown`, `absorb`, and `nui`
   (`x`, `y`, `scale`, `mouse`, `lock`).
 
 ## Credits
