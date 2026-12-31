@@ -28,7 +28,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 _addon.author = 'Valdimar @ Phoenix'
 _addon.commands = {'sc', 'skillchainsredux'}  -- Nexus talks to an addon by its folder name
 _addon.name = 'SkillchainsRedux'
-_addon.version = '3.12'
+_addon.version = '3.13'
 
 require('luau')
 require('pack')
@@ -57,7 +57,6 @@ default.color = false
 default.display = {text={size=12,font='Consolas'},pos={x=750,y=0},bg={visible=true}}
 default.ui = 'nui'                  -- nui: one of the game's own windows; text: the text box
 default.hide_in_cutscene = true
-default.party_only = true          -- show only chains made by you, your party (trusts too) and their pets
 default.shown = true               -- //sc show / hide, saved per character
 default.absorb = true              -- warn which skillchains Sortie bosses mustn't get (Degei, Aita, Dhartok...)
 default.nui = {x=-1, y=-1, scale='ui', mouse='ui', lock=false}
@@ -383,9 +382,6 @@ windower.register_event('prerender', function()
     local targ = test and test_target(now) or windower.ffxi.get_mob_by_target('t', 'bt')
     targ_id = targ and targ.id
     local reson = resonating[targ_id]
-    if reson and reson.outsider then  -- made by someone outside the party: tracked, not shown
-        reson = nil
-    end
     local timer = reson and (reson.times - now) or 0
     local ab = settings.absorb and absorb.for_target(targ) or nil
 
@@ -550,7 +546,6 @@ function apply_properties(target, resource, action_id, properties, delay, step, 
         closed=closed,
         bound=bound,
         actor=chain_actor,
-        outsider=chain_outsider,
     }
     if target == targ_id then
         next_frame = clock
@@ -567,7 +562,6 @@ function action_handler(act)
 
     local actor = actionpacket:get_id()
     chain_actor = actor  -- apply_properties keeps it, so the window can say whose step it was
-    chain_outsider = settings.party_only and not in_party(actor) or nil
     local target = actionpacket:get_targets()()
     local action = target:get_actions()()
     local message_id = action:get_message_id()
@@ -598,32 +592,7 @@ function action_handler(act)
         buffs[actor] = buffs[actor] or {}
         buffs[actor][param] = buff_dur[param] + os.time()
     end
-    chain_actor, chain_outsider = nil, nil
-end
-
--- true for you, anyone in your party (trusts included) and any of their pets
-function in_party(id)
-    if not id or id == info.player then
-        return true
-    end
-    local party = windower.ffxi.get_party()
-    if not party then
-        return false
-    end
-    for i = 0, 5 do
-        local member = party['p' .. i]
-        local mob = member and member.mob
-        if mob then
-            if mob.id == id then
-                return true
-            end
-            local pet = mob.pet_index and mob.pet_index > 0 and windower.ffxi.get_mob_by_index(mob.pet_index)
-            if pet and pet.id == id then
-                return true
-            end
-        end
-    end
-    return false
+    chain_actor = nil
 end
 
 -- whose weapon skill (or pet move, or spell) made a step: their name, or nil for your own
@@ -755,18 +724,6 @@ windower.register_event('addon command', function(cmd, ...)
         if not settings.absorb then absorb.clear() end
         next_frame = os.clock()
         windower.add_to_chat(207, '%s: Sortie boss warnings %s.':format(_addon.name, settings.absorb and 'on' or 'off'))
-    elseif cmd == 'party' then
-        if a1 == 'on' or a1 == 'off' then
-            settings.party_only = a1 == 'on'
-        elseif not a1 then
-            settings.party_only = not settings.party_only
-        else
-            return error('party takes on or off.')
-        end
-        config.save(settings)
-        next_frame = os.clock()
-        windower.add_to_chat(207, '%s: %s.':format(_addon.name, settings.party_only and
-            'showing only chains your party makes (you, party members, trusts, pets)' or 'showing everyone\'s chains'))
     elseif cmd == 'cutscene' then
         settings.hide_in_cutscene = not settings.hide_in_cutscene
         config.save(settings)
@@ -799,7 +756,7 @@ windower.register_event('addon command', function(cmd, ...)
         assert(loadstring(table.concat({...}, ' ')))()
     else
         windower.add_to_chat(207, '%s: valid commands [save | move | burst | weapon | spell | pet | props | step | timer | color | aeonic]':format(_addon.name))
-        windower.add_to_chat(207, '%s: window [ui [nui|text] | scale ui|one|<n> | lock | unlock | pos <x> <y> | mouse ui|window | cutscene | party | show | hide | test [degei|dhartok|gartell|...] | absorb]':format(_addon.name))
+        windower.add_to_chat(207, '%s: window [ui [nui|text] | scale ui|one|<n> | lock | unlock | pos <x> <y> | mouse ui|window | cutscene | show | hide | test [degei|dhartok|gartell|...] | absorb]':format(_addon.name))
     end
 end)
 
